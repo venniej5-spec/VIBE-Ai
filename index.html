@@ -1,0 +1,91 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VIBE AI</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#08090c;color:white;font-family:Arial,sans-serif}
+header{height:65px;border-bottom:1px solid #25252b;display:flex;align-items:center;justify-content:space-between;padding:0 18px}
+.logo{font-size:23px;font-weight:bold;letter-spacing:1px}
+.logo span{color:#888}
+button{cursor:pointer;border:0;color:white}
+.new{background:#22232a;padding:10px 15px;border-radius:9px}
+main{max-width:750px;margin:auto;height:calc(100dvh - 65px);display:flex;flex-direction:column;padding:20px}
+.welcome{text-align:center;margin:auto 0}
+.welcome h1{font-size:34px}
+.welcome p{color:#92929d}
+#messages{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:15px}
+.msg{padding:13px 16px;border-radius:14px;max-width:90%;line-height:1.5;white-space:pre-wrap}
+.user{background:#292a32;align-self:flex-end}
+.ai{background:#15161b;align-self:flex-start}
+.composer{background:#191a20;border:1px solid #303139;border-radius:17px;padding:12px;margin-top:15px}
+#prompt{width:100%;background:transparent;border:0;outline:0;color:white;font-size:16px;resize:none;min-height:45px}
+.tools{display:flex;align-items:center;gap:12px}
+.tools button{background:#292a32;padding:10px;border-radius:9px}
+#send{margin-left:auto;background:white;color:black;font-weight:bold}
+#preview{max-width:90px;max-height:90px;display:none;border-radius:8px}
+footer{text-align:center;color:#666;font-size:11px;padding:12px}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">VIBE<span> AI</span></div>
+<button class="new" onclick="location.reload()">+ New chat</button>
+</header>
+<main>
+<div class="welcome" id="welcome">
+<h1>What's on your mind?</h1>
+<p>Your AI. Your ideas. Your world.</p>
+</div>
+<div id="messages"></div>
+<div class="composer">
+<textarea id="prompt" placeholder="Ask VIBE AI anything..." rows="2"></textarea>
+<img id="preview">
+<div class="tools">
+<button onclick="document.getElementById('image').click()">＋ Image</button>
+<input type="file" id="image" accept="image/*" hidden>
+<button id="send" onclick="sendMessage()">↑</button>
+</div>
+</div>
+<footer>VIBE AI can make mistakes. Check important information.</footer>
+</main>
+<script>
+let selectedImage=null;
+const input=document.getElementById('image');
+input.onchange=()=>{
+const file=input.files[0];
+if(!file)return;
+if(file.size>4*1024*1024){alert("Choose an image under 4 MB");return;}
+const reader=new FileReader();
+reader.onload=()=>{
+selectedImage=reader.result.split(',')[1];
+const preview=document.getElementById('preview');
+preview.src=reader.result;
+preview.style.display='block';
+};
+reader.readAsDataURL(file);
+};
+function addMessage(text,type){
+const div=document.createElement('div');
+div.className='msg '+type;
+div.textContent=text;
+document.getElementById('messages').appendChild(div);
+div.scrollIntoView({behavior:'smooth'});
+}
+async function sendMessage(){
+const prompt=document.getElementById('prompt');
+const text=prompt.value.trim();
+if(!text&&!selectedImage)return;
+document.getElementById('welcome').style.display='none';
+addMessage(text||'What is in this image?', 'user');
+prompt.value='';
+addMessage('VIBE AI connection coming soon.','ai');
+selectedImage=null;
+document.getElementById('preview').style.display='none';
+}
+</script>
+</body>
+</html>
