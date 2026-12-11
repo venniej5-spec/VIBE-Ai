@@ -1,91 +1,244 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090909">
 <title>VIBE AI</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#08090c;color:white;font-family:Arial,sans-serif}
-header{height:65px;border-bottom:1px solid #25252b;display:flex;align-items:center;justify-content:space-between;padding:0 18px}
-.logo{font-size:23px;font-weight:bold;letter-spacing:1px}
-.logo span{color:#888}
-button{cursor:pointer;border:0;color:white}
-.new{background:#22232a;padding:10px 15px;border-radius:9px}
-main{max-width:750px;margin:auto;height:calc(100dvh - 65px);display:flex;flex-direction:column;padding:20px}
-.welcome{text-align:center;margin:auto 0}
-.welcome h1{font-size:34px}
-.welcome p{color:#92929d}
-#messages{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:15px}
-.msg{padding:13px 16px;border-radius:14px;max-width:90%;line-height:1.5;white-space:pre-wrap}
-.user{background:#292a32;align-self:flex-end}
-.ai{background:#15161b;align-self:flex-start}
-.composer{background:#191a20;border:1px solid #303139;border-radius:17px;padding:12px;margin-top:15px}
-#prompt{width:100%;background:transparent;border:0;outline:0;color:white;font-size:16px;resize:none;min-height:45px}
-.tools{display:flex;align-items:center;gap:12px}
-.tools button{background:#292a32;padding:10px;border-radius:9px}
-#send{margin-left:auto;background:white;color:black;font-weight:bold}
-#preview{max-width:90px;max-height:90px;display:none;border-radius:8px}
-footer{text-align:center;color:#666;font-size:11px;padding:12px}
+:root{color-scheme:dark;--bg:#090909;--panel:#101010;--panel2:#171717;--line:#242424;--text:#f5f5f5;--muted:#929292;--purple:#9561f5;--purple2:#7444d8}
+*{box-sizing:border-box}html,body{height:100%;margin:0;background:var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input,textarea{font:inherit}button{cursor:pointer;color:inherit}
+.app{height:100dvh;display:flex;overflow:hidden;background:radial-gradient(ellipse at 72% 12%,rgba(70,50,110,.09),transparent 36%),#090909}
+.sidebar{width:282px;flex:0 0 282px;background:#0d0d0d;border-right:1px solid #1c1c1c;padding:19px 15px 14px;display:flex;flex-direction:column;transition:width .2s,flex-basis .2s;overflow:hidden}
+.sidebar.closed{width:0;flex-basis:0;padding-left:0;padding-right:0;border:0}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 5px 22px;font-weight:700;letter-spacing:.2px;font-size:20px;white-space:nowrap}
+.brandmark{width:25px;height:25px;display:grid;place-items:center;color:#a88aff;font-size:25px}
+.newchat{height:43px;border:0;border-radius:13px;background:linear-gradient(110deg,#8955e8,#a16cf8);box-shadow:0 0 22px #8750e633;color:white;font-size:13px;font-weight:600;margin-bottom:20px;white-space:nowrap}
+.newchat:hover{filter:brightness(1.09)}
+.history{overflow:auto;flex:1;scrollbar-width:thin;scrollbar-color:#303030 transparent}
+.group-label{font-size:11px;color:#777;padding:13px 9px 8px}
+.chatrow{display:flex;align-items:center;gap:8px;padding:10px 9px;border-radius:10px;color:#ddd;font-size:13px;margin:2px 0;white-space:nowrap}
+.chatrow:hover,.chatrow.active{background:#191919}
+.chatname{overflow:hidden;text-overflow:ellipsis;flex:1}
+.chatmenu{border:0;background:transparent;color:#777;font-size:17px;padding:0 4px}
+.profile{border-top:1px solid #202020;padding:13px 5px 2px;display:flex;align-items:center;gap:10px;white-space:nowrap}
+.avatar{width:31px;height:31px;border-radius:50%;background:#292333;display:grid;place-items:center;color:#d8c7ff;font-size:12px}
+.profilemeta{min-width:0;flex:1}.profilemeta strong{display:block;font-size:12px;font-weight:600}.profilemeta small{color:#858585;font-size:10px}
+.main{min-width:0;flex:1;display:flex;flex-direction:column;position:relative}
+.topbar{height:58px;display:flex;align-items:center;gap:12px;padding:0 22px;flex-shrink:0}
+.iconbtn{border:0;background:transparent;color:#bcbcbc;width:34px;height:34px;border-radius:9px;display:grid;place-items:center;font-size:18px}
+.iconbtn:hover{background:#1b1b1b;color:white}
+.toplabel{font-size:13px;color:#aaa}.topright{margin-left:auto;display:flex;align-items:center;gap:10px}
+.plan{font-size:10px;border:1px solid #383838;color:#bbb;padding:5px 9px;border-radius:20px}
+.content{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;overflow:auto;padding:20px 24px 26px}
+.welcome{width:min(100%,790px);margin:auto auto 0;text-align:center;padding:24px 0 20px}
+.spark{color:#a58aff;font-size:25px;margin-bottom:12px;text-shadow:0 0 22px #9561f5}
+.greeting{font-size:17px;color:#eee;margin-bottom:52px}.greeting span{color:#a78aff}
+h1{font-size:clamp(30px,4vw,43px);letter-spacing:-1.5px;margin:0 0 13px;font-weight:650}
+.sub{font-size:13px;color:#888;line-height:1.6;margin:0 auto;max-width:490px}
+.suggestions{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin-top:27px}
+.suggestion{background:#171717;border:1px solid #202020;color:#ccc;border-radius:22px;padding:10px 15px;font-size:11px}
+.suggestion:hover{border-color:#554078;color:white}
+.composer-area{width:min(100%,790px);margin:25px auto 0;flex-shrink:0}
+.composer{min-height:64px;border:1px solid #303030;background:#191919;border-radius:28px;display:flex;align-items:flex-end;gap:10px;padding:10px 12px 10px 16px;box-shadow:0 5px 24px #0005}
+.composer:focus-within{border-color:#51416c}
+.attach{align-self:flex-end;margin-bottom:2px}
+#message{resize:none;outline:none;border:0;background:transparent;color:#f5f5f5;flex:1;min-width:0;min-height:38px;max-height:180px;padding:9px 0;font-size:14px;line-height:1.45}
+#message::placeholder{color:#858585}
+.send{width:39px;height:39px;flex:0 0 39px;border:0;border-radius:50%;background:#9561f5;color:white;display:grid;place-items:center;font-size:20px;box-shadow:0 0 17px #9561f544}
+.send:disabled{opacity:.45;cursor:not-allowed}
+.composer-note{text-align:center;color:#686868;font-size:10px;margin-top:10px}
+.messages{width:min(100%,790px);margin:0 auto;display:flex;flex-direction:column;gap:22px;padding:20px 0 8px}
+.message{display:flex;gap:12px;align-items:flex-start;font-size:14px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
+.message .bubble{flex:1;min-width:0}
+.message.user .bubble{background:#1a1a1a;border:1px solid #292929;border-radius:18px;padding:12px 15px}
+.message .who{font-size:11px;color:#999;margin-bottom:5px}
+.message.assistant .who{color:#b69aff}
+.hidden{display:none!important}
+.auth-screen{position:fixed;inset:0;background:#080808ed;display:grid;place-items:center;padding:20px;z-index:10}
+.auth-card{width:min(100%,390px);background:#111;border:1px solid #303030;border-radius:20px;padding:25px;box-shadow:0 20px 80px #000}
+.auth-card h2{margin:0 0 7px;font-size:23px}.auth-card p{margin:0 0 20px;color:#999;font-size:12px;line-height:1.5}
+.field{display:block;width:100%;margin:10px 0;padding:13px 14px;border:1px solid #333;background:#090909;color:white;border-radius:10px;outline:none}
+.field:focus{border-color:#8d61d9}
+.primary{width:100%;border:0;border-radius:10px;background:#9561f5;color:white;padding:13px;font-weight:650;margin-top:8px}
+.auth-switch{display:block;margin-top:15px;background:none;border:0;color:#b89aff;font-size:12px;width:100%}
+.error{color:#ff9292;font-size:12px;min-height:18px;margin-top:8px}
+.notice{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#242424;border:1px solid #444;color:#eee;padding:10px 15px;border-radius:12px;font-size:12px;z-index:20;max-width:90%;text-align:center}
+@media(max-width:700px){.sidebar{position:absolute;z-index:5;height:100%;box-shadow:12px 0 35px #0009}.sidebar.closed{display:none}.topbar{padding:0 12px}.content{padding:12px 15px 18px}.welcome{padding-top:8px}.greeting{margin-bottom:36px}h1{font-size:31px}.composer{min-height:60px}.suggestion{padding:9px 12px}}
 </style>
 </head>
 <body>
-<header>
-<div class="logo">VIBE<span> AI</span></div>
-<button class="new" onclick="location.reload()">+ New chat</button>
-</header>
-<main>
-<div class="welcome" id="welcome">
-<h1>What's on your mind?</h1>
-<p>Your AI. Your ideas. Your world.</p>
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand"><span class="brandmark">✦</span><span>VIBE AI</span></div>
+    <button class="newchat" id="newChat">＋ &nbsp; New Chat</button>
+    <div class="history" id="history"><div class="group-label">YOUR CHATS</div></div>
+    <div class="profile">
+      <div class="avatar" id="avatar">V</div>
+      <div class="profilemeta"><strong id="profileName">Guest</strong><small id="profilePlan">Not signed in</small></div>
+      <button class="iconbtn" id="accountBtn" title="Account">⋯</button>
+    </div>
+  </aside>
+  <main class="main">
+    <header class="topbar">
+      <button class="iconbtn" id="toggleSidebar" title="Toggle sidebar">☰</button>
+      <span class="toplabel">VIBE AI</span>
+      <div class="topright"><span class="plan" id="planBadge">GUEST</span><button class="iconbtn" id="loginTop">↗</button></div>
+    </header>
+    <section class="content" id="content">
+      <div class="welcome" id="welcome">
+        <div class="spark">✦</div>
+        <div class="greeting">Welcome to <span>VIBE AI</span></div>
+        <h1>How can I help you?</h1>
+        <p class="sub">It all starts with a prompt. Ask anything, explore an idea, or create something new.</p>
+        <div class="suggestions">
+          <button class="suggestion">✦ &nbsp; Help me learn something</button>
+          <button class="suggestion">⌘ &nbsp; Help me write</button>
+          <button class="suggestion">▤ &nbsp; Explain a topic</button>
+          <button class="suggestion">◇ &nbsp; Brainstorm ideas</button>
+        </div>
+      </div>
+      <div class="messages hidden" id="messages"></div>
+      <div class="composer-area">
+        <div class="composer">
+          <button class="iconbtn attach" id="attachBtn" title="Attachments (coming soon)">＋</button>
+          <textarea id="message" rows="1" placeholder="Message VIBE AI..."></textarea>
+          <button class="send" id="sendBtn" title="Send message">↑</button>
+        </div>
+        <div class="composer-note">VIBE AI can make mistakes. Check important information.</div>
+      </div>
+    </section>
+  </main>
 </div>
-<div id="messages"></div>
-<div class="composer">
-<textarea id="prompt" placeholder="Ask VIBE AI anything..." rows="2"></textarea>
-<img id="preview">
-<div class="tools">
-<button onclick="document.getElementById('image').click()">＋ Image</button>
-<input type="file" id="image" accept="image/*" hidden>
-<button id="send" onclick="sendMessage()">↑</button>
+
+<div class="auth-screen hidden" id="authScreen">
+  <div class="auth-card">
+    <h2 id="authTitle">Welcome back</h2>
+    <p id="authDescription">Log in to continue your conversations.</p>
+    <form id="authForm">
+      <input class="field" id="email" type="email" placeholder="Email address" autocomplete="email" required>
+      <input class="field" id="password" type="password" placeholder="Password (10 characters minimum)" autocomplete="current-password" required>
+      <input class="field hidden" id="ownerKey" type="password" placeholder="Owner setup secret (owner registration only)">
+      <button class="primary" id="authSubmit" type="submit">Log in</button>
+    </form>
+    <div class="error" id="authError"></div>
+    <button class="auth-switch" id="authSwitch">Create an account</button>
+    <button class="auth-switch" id="authCancel">Continue as guest</button>
+  </div>
 </div>
-</div>
-<footer>VIBE AI can make mistakes. Check important information.</footer>
-</main>
+<div class="notice hidden" id="notice"></div>
+
 <script>
-let selectedImage=null;
-const input=document.getElementById('image');
-input.onchange=()=>{
-const file=input.files[0];
-if(!file)return;
-if(file.size>4*1024*1024){alert("Choose an image under 4 MB");return;}
-const reader=new FileReader();
-reader.onload=()=>{
-selectedImage=reader.result.split(',')[1];
-const preview=document.getElementById('preview');
-preview.src=reader.result;
-preview.style.display='block';
-};
-reader.readAsDataURL(file);
-};
-function addMessage(text,type){
-const div=document.createElement('div');
-div.className='msg '+type;
-div.textContent=text;
-document.getElementById('messages').appendChild(div);
-div.scrollIntoView({behavior:'smooth'});
-}
-async function sendMessage(){
-const prompt=document.getElementById('prompt');
-const text=prompt.value.trim();
-if(!text&&!selectedImage)return;
-document.getElementById('welcome').style.display='none';
-addMessage(text||'What is in this image?', 'user');
-prompt.value='';
-addMessage('VIBE AI connection coming soon.','ai');
-selectedImage=null;
-document.getElementById('preview').style.display='none';
-}
+(() => {
+  const $ = id => document.getElementById(id);
+  let API = localStorage.getItem("vibe_api_url") || "";
+  let token = localStorage.getItem("vibe_token") || "";
+  let user = null, currentChat = null, chats = [], isRegister = false, busy = false;
+
+  function notify(message) {
+    const n=$("notice"); n.textContent=message; n.classList.remove("hidden");
+    clearTimeout(notify.timer); notify.timer=setTimeout(()=>n.classList.add("hidden"),3500);
+  }
+  function apiUrl(path){ return API.replace(/\/+$/,"")+path; }
+  async function api(path, options={}) {
+    if(!API) throw new Error("Set your Cloudflare Worker URL first.");
+    const headers={"Content-Type":"application/json",...(options.headers||{})};
+    if(token) headers.Authorization="Bearer "+token;
+    const response=await fetch(apiUrl(path),{...options,headers});
+    let data={}; try{data=await response.json()}catch{}
+    if(!response.ok) throw new Error(data.error || `Request failed (${response.status})`);
+    return data;
+  }
+  function showAuth(register=false){isRegister=register;$("authScreen").classList.remove("hidden");$("authTitle").textContent=register?"Create your VIBE AI account":"Welcome back";$("authDescription").textContent=register?"Create an account to save and sync your chats.":"Log in to continue your conversations.";$("authSubmit").textContent=register?"Create account":"Log in";$("authSwitch").textContent=register?"Already have an account? Log in":"Create an account";$("ownerKey").classList.toggle("hidden",!register);$("authError").textContent="";}
+  function hideAuth(){$("authScreen").classList.add("hidden");}
+  function renderUser(){
+    $("profileName").textContent=user?user.email.split("@")[0]:"Guest";
+    $("profilePlan").textContent=user?(user.role==="owner"?"OWNER · PRO":user.plan.toUpperCase()+" PLAN"):"Sign in to sync chats";
+    $("avatar").textContent=user?user.email[0].toUpperCase():"V";
+    $("planBadge").textContent=user?(user.role==="owner"?"OWNER":user.plan.toUpperCase()):"GUEST";
+    $("loginTop").textContent=user?"↪":"↗";
+  }
+  function newChat(){currentChat=null;$("messages").innerHTML="";$("messages").classList.add("hidden");$("welcome").classList.remove("hidden");$("message").value="";resizeInput();}
+  function addMessage(role,text){
+    $("welcome").classList.add("hidden");$("messages").classList.remove("hidden");
+    const row=document.createElement("div");row.className="message "+role;
+    const bubble=document.createElement("div");bubble.className="bubble";
+    const who=document.createElement("div");who.className="who";who.textContent=role==="user"?"You":"VIBE AI";
+    const body=document.createElement("div");body.textContent=text;
+    bubble.append(who,body);row.append(bubble);$("messages").append(row);
+    $("content").scrollTop=$("content").scrollHeight;
+    return body;
+  }
+  async function loadChats(){
+    if(!user)return;
+    try{const data=await api("/api/chats");chats=data.chats||[];renderChats();}catch(e){notify(e.message);}
+  }
+  function renderChats(){
+    const el=$("history");el.innerHTML='<div class="group-label">RECENT</div>';
+    if(!chats.length){const empty=document.createElement("div");empty.style.cssText="padding:8px 9px;color:#777;font-size:12px";empty.textContent="Your conversations will appear here.";el.append(empty);return;}
+    chats.forEach(chat=>{
+      const row=document.createElement("div");row.className="chatrow"+(chat.id===currentChat?" active":"");
+      const name=document.createElement("span");name.className="chatname";name.textContent=chat.title;
+      const menu=document.createElement("button");menu.className="chatmenu";menu.textContent="⋯";menu.title="Delete chat";
+      menu.onclick=async ev=>{ev.stopPropagation();if(!confirm("Delete this conversation?"))return;try{await api("/api/chats/"+encodeURIComponent(chat.id),{method:"DELETE"});if(currentChat===chat.id)newChat();await loadChats();}catch(e){notify(e.message);}};
+      row.onclick=()=>openChat(chat.id);row.append(name,menu);el.append(row);
+    });
+  }
+  async function openChat(id){
+    try{const data=await api("/api/chats/"+encodeURIComponent(id));currentChat=id;$("messages").innerHTML="";$("welcome").classList.add("hidden");$("messages").classList.remove("hidden");(data.messages||[]).forEach(m=>addMessage(m.role,m.content));renderChats();}
+    catch(e){notify(e.message);}
+  }
+  async function sendMessage(){
+    const text=$("message").value.trim();if(!text||busy)return;
+    if(!user){showAuth(false);notify("Log in or create an account to start chatting.");return;}
+    busy=true;$("sendBtn").disabled=true;$("message").value="";resizeInput();
+    addMessage("user",text);const pending=addMessage("assistant","Thinking…");
+    try{
+      if(!currentChat){const created=await api("/api/chats",{method:"POST",body:JSON.stringify({title:text.slice(0,60)})});currentChat=created.id;}
+      const result=await api(`/api/chats/${encodeURIComponent(currentChat)}/messages`,{method:"POST",body:JSON.stringify({message:text})});
+      pending.textContent=result.reply||"";
+      await loadChats();
+    }catch(e){pending.textContent="";pending.textContent="Sorry, "+e.message;notify(e.message);}
+    finally{busy=false;$("sendBtn").disabled=false;$("message").focus();}
+  }
+  function resizeInput(){const t=$("message");t.style.height="auto";t.style.height=Math.min(t.scrollHeight,180)+"px";}
+  $("authForm").addEventListener("submit",async e=>{
+    e.preventDefault();$("authError").textContent="";
+    const payload={email:$("email").value.trim(),password:$("password").value};
+    if(isRegister&&$("ownerKey").value)payload.ownerSetupKey=$("ownerKey").value;
+    try{
+      const result=await api(isRegister?"/api/auth/register":"/api/auth/login",{method:"POST",body:JSON.stringify(payload)});
+      token=result.token;user=result.user;localStorage.setItem("vibe_token",token);hideAuth();renderUser();newChat();await loadChats();notify("Welcome to VIBE AI.");
+    }catch(err){$("authError").textContent=err.message;}
+  });
+  $("authSwitch").onclick=()=>showAuth(!isRegister);
+  $("authCancel").onclick=hideAuth;
+  $("newChat").onclick=newChat;
+  $("sendBtn").onclick=sendMessage;
+  $("message").addEventListener("input",resizeInput);
+  $("message").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendMessage();}});
+  $("toggleSidebar").onclick=()=>$("sidebar").classList.toggle("closed");
+  $("attachBtn").onclick=()=>notify("File attachments are coming in a later update.");
+  $("loginTop").onclick=()=>{if(user){if(confirm("Log out of VIBE AI?")){token="";user=null;localStorage.removeItem("vibe_token");chats=[];renderUser();renderChats();newChat();notify("Logged out.");}}else showAuth(false);};
+  $("accountBtn").onclick=()=>user?notify("Signed in as "+user.email):showAuth(false);
+  document.querySelectorAll(".suggestion").forEach(b=>b.onclick=()=>{$("message").value=b.textContent.replace(/^[^A-Za-z]+/,"").trim()+": ";$("message").focus();resizeInput();});
+  async function boot(){
+    renderUser();
+    if(!API){
+      API=prompt("Enter your VIBE AI Cloudflare Worker URL (for example, https://vibe-ai-backend.YOUR-SUBDOMAIN.workers.dev):")||"";
+      API=API.trim().replace(/\/+$/,"");
+      if(API){localStorage.setItem("vibe_api_url",API);}
+      else notify("Add your Worker URL to connect VIBE AI.");
+    }
+    if(API&&token){
+      try{const result=await api("/api/auth/me");user=result.user;renderUser();await loadChats();}
+      catch{token="";localStorage.removeItem("vibe_token");renderUser();}
+    }
+    if(API&&!user)showAuth(false);
+  }
+  boot();
+})();
 </script>
 </body>
 </html>
