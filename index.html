@@ -40,7 +40,7 @@ h1{font-size:clamp(30px,4vw,43px);letter-spacing:-1.5px;margin:0 0 13px;font-wei
 .sub{font-size:13px;color:#888;line-height:1.6;margin:0 auto;max-width:490px}
 .suggestions{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin-top:27px}
 .suggestion{background:#171717;border:1px solid #202020;color:#ccc;border-radius:22px;padding:10px 15px;font-size:11px}
-.composer-area{width:min(100%,790px);margin:25px auto 0;flex-shrink:0}
+.composer-area{width:min(100%,1000px);margin:25px auto 0;flex-shrink:0}
 .composer{min-height:64px;border:1px solid #303030;background:#191919;border-radius:28px;display:flex;align-items:flex-end;gap:10px;padding:10px 12px 10px 16px;box-shadow:0 5px 24px #0005}
 .composer:focus-within{border-color:#51416c}
 #message{resize:none;outline:none;border:0;background:transparent;color:white;flex:1;min-width:0;min-height:38px;max-height:180px;padding:9px 0;font-size:14px;line-height:1.45}
@@ -48,7 +48,7 @@ h1{font-size:clamp(30px,4vw,43px);letter-spacing:-1.5px;margin:0 0 13px;font-wei
 .send{width:39px;height:39px;flex:0 0 39px;border:0;border-radius:50%;background:#9561f5;color:white;font-size:20px}
 .send:disabled{opacity:.45}
 .composer-note{text-align:center;color:#686868;font-size:10px;margin-top:10px}
-.messages{width:min(100%,790px);margin:0 auto;display:flex;flex-direction:column;gap:22px;padding:20px 0 8px}
+.messages{width:min(100%,1000px);margin:0 auto;display:flex;flex-direction:column;gap:22px;padding:20px 0 8px}
 .message{display:flex;gap:12px;align-items:flex-start;font-size:14px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
 .message .bubble{flex:1;min-width:0}
 .message.user .bubble{background:#1a1a1a;border:1px solid #292929;border-radius:18px;padding:12px 15px}
@@ -63,6 +63,19 @@ h1{font-size:clamp(30px,4vw,43px);letter-spacing:-1.5px;margin:0 0 13px;font-wei
 .error{color:#ff9292;font-size:12px;min-height:18px;margin-top:8px}
 .notice{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#242424;border:1px solid #444;color:#eee;padding:10px 15px;border-radius:12px;font-size:12px;z-index:20;max-width:90%;text-align:center}
 @media(max-width:700px){.sidebar{position:absolute;z-index:5;height:100%;box-shadow:12px 0 35px #0009}.sidebar.closed{display:none}.topbar{padding:0 12px}.content{padding:12px 15px 18px}.greeting{margin-bottom:36px}h1{font-size:31px}}
+.message {
+  font-weight: 700;
+}
+
+.message .bubble {
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+.message .who {
+  font-weight: 800;
+}
 </style>
 </head>
 <body>
