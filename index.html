@@ -6,6 +6,73 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#090909">
 <title>VIBE AI</title>
+  
+.provider-button {
+  width: 100%;
+  min-height: 49px;
+  margin: 8px 0;
+  padding: 12px 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  border-radius: 12px;
+  border: 1px solid #393241;
+  background: #171321;
+  color: white;
+  font-weight: 650;
+  font-size: 13px;
+  transition: .2s;
+}
+
+.provider-button:hover {
+  border-color: #B44BFF;
+  transform: translateY(-1px);
+}
+
+.google-provider {
+  background: white;
+  color: #222;
+  border-color: white;
+}
+
+.facebook-provider {
+  background: #1877F2;
+  border-color: #1877F2;
+}
+
+.provider-mark {
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.google-mark {
+  color: #4285F4;
+}
+
+.facebook-mark {
+  color: white;
+  font-family: Arial, sans-serif;
+  font-size: 23px;
+}
+
+.github-mark {
+  color: white;
+}
+
+.provider-note {
+  display: block;
+  font-size: 10px;
+  color: #9b8caf;
+  font-weight: 500;
+  margin-top: 3px;
+}
+
+.provider-button:focus-visible {
+  outline: 2px solid #B44BFF;
+  outline-offset: 3px;
+}
+
 <style>
 :root{color-scheme:dark;--bg:#090909;--panel:#101010;--line:#242424;--text:#f5f5f5;--muted:#929292;--purple:#9561f5}
 *{box-sizing:border-box}
@@ -116,7 +183,16 @@ function guestState(){
 function saveGuest(g){localStorage.setItem(GUEST_KEY,JSON.stringify(g))}
 function notify(s){const n=$("notice");n.textContent=s;n.classList.remove("hidden");clearTimeout(notify.timer);notify.timer=setTimeout(()=>n.classList.add("hidden"),3500)}
 async function api(path,options={}){const h={"Content-Type":"application/json",...(options.headers||{})};if(token)h.Authorization="Bearer "+token;const r=await fetch(API+path,{...options,headers:h});let d={};try{d=await r.json()}catch{}if(!r.ok)throw Error(d.error||"Request failed ("+r.status+")");return d}
-function showAuth(reg=false){isRegister=reg;$("authScreen").classList.remove("hidden");$("authTitle").textContent=reg?"Create your VIBE AI account":"Welcome back";$("authDescription").textContent=reg?"Create an account to save and sync your chats.":"Log in to continue your conversations.";$("authSubmit").textContent=reg?"Create account":"Log in";$("authSwitch").textContent=reg?"Already have an account? Log in":"Create an account";$("ownerKey").classList.toggle("hidden",!reg);$("authError").textContent=""}
+
+function showAuth() {
+  $("authScreen").classList.remove("hidden");
+  $("authError").textContent = "";
+}
+
+function hideAuth() {
+  $("authScreen").classList.add("hidden");
+}
+
 function hideAuth(){$("authScreen").classList.add("hidden")}
 function renderUser(){$("profileName").textContent=user?user.email.split("@")[0]:"Guest";$("profilePlan").textContent=user?(user.role==="owner"?"OWNER · PRO":user.plan.toUpperCase()+" PLAN"):"Guest session";$("avatar").textContent=user?user.email[0].toUpperCase():"V";$("planBadge").textContent=user?(user.role==="owner"?"OWNER":user.plan.toUpperCase()):"GUEST";$("loginTop").textContent=user?"↪":"↗"}
 function resizeInput(){const t=$("message");t.style.height="auto";t.style.height=Math.min(t.scrollHeight,180)+"px"}
@@ -150,14 +226,96 @@ async function sendMessage(){
  }catch(e){pending.textContent="Sorry, "+e.message;notify(e.message)}
  finally{busy=false;$("sendBtn").disabled=false;$("message").focus()}
 }
-$("authForm").onsubmit=async e=>{e.preventDefault();$("authError").textContent="";const p={email:$("email").value.trim(),password:$("password").value};if(isRegister&&$("ownerKey").value)p.ownerSetupKey=$("ownerKey").value;try{const d=await api(isRegister?"/api/auth/register":"/api/auth/login",{method:"POST",body:JSON.stringify(p)});token=d.token;user=d.user;localStorage.setItem("vibe_token",token);hideAuth();renderUser();newChat();await loadChats();notify("Welcome to VIBE AI.")}catch(err){$("authError").textContent=err.message}};
+
+$("githubLogin").onclick = () => {
+  window.location.href = API + "/api/auth/github/start";
+};
+
+$("googleLogin").onclick = () => {
+  notify("Google authentication is coming soon.");
+};
+
+$("facebookLogin").onclick = () => {
+  notify("Facebook authentication is coming soon.");
+};
+
+$("authCancel").onclick = hideAuth;
+
 $("authSwitch").onclick=()=>showAuth(!isRegister);$("authCancel").onclick=hideAuth;$("newChat").onclick=newChat;$("sendBtn").onclick=sendMessage;$("message").addEventListener("input",resizeInput);$("message").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendMessage()}});
 $("toggleSidebar").onclick=()=>$("sidebar").classList.toggle("closed");$("attachBtn").onclick=()=>notify("File attachments are coming in a later update.");
 $("loginTop").onclick=()=>{if(user){if(confirm("Log out of VIBE AI?")){token="";user=null;localStorage.removeItem("vibe_token");chats=[];renderUser();newChat();renderChats();notify("Logged out.")}}else showAuth(false)};
 $("accountBtn").onclick=()=>user?notify("Signed in as "+user.email):showAuth(false);
 document.querySelectorAll(".suggestion").forEach(b=>b.onclick=()=>{$("message").value=b.textContent.replace(/^[^A-Za-z]+/,"").trim()+": ";$("message").focus();resizeInput()});
-async function boot(){renderUser();renderChats();if(token){try{const d=await api("/api/auth/me");user=d.user;renderUser();await loadChats()}catch{token="";localStorage.removeItem("vibe_token");renderUser()}}}
+
+async function finishGithubLogin() {
+  const params = new URLSearchParams(location.search);
+  const status = params.get("github");
+
+  if (!status) return;
+
+  const ticket = params.get("ticket");
+  const reason = params.get("reason");
+
+  history.replaceState({}, document.title, location.pathname);
+
+  if (status !== "success" || !ticket) {
+    const messages = {
+      verified_email_required: "Your GitHub account needs a verified email.",
+      account_already_linked: "Another GitHub account is already linked.",
+      authorization_cancelled: "GitHub authorization was cancelled."
+    };
+
+    notify(messages[reason] || "GitHub connection failed. Please try again.");
+    showAuth();
+    return;
+  }
+
+  try {
+    const data = await api("/api/auth/github/exchange", {
+      method: "POST",
+      body: JSON.stringify({ ticket })
+    });
+
+    token = data.token;
+    user = data.user;
+
+    localStorage.setItem("vibe_token", token);
+
+    hideAuth();
+    renderUser();
+    newChat();
+    await loadChats();
+
+    notify("Welcome to VIBE AI!");
+  } catch (error) {
+    notify(error.message);
+    showAuth();
+  }
+}
+
+async function boot() {
+  renderUser();
+  renderChats();
+
+  await finishGithubLogin();
+
+  if (token) {
+    try {
+      const data = await api("/api/auth/me");
+      user = data.user;
+      renderUser();
+      await loadChats();
+    } catch {
+      token = "";
+      user = null;
+      localStorage.removeItem("vibe_token");
+      renderUser();
+    }
+  }
+}
+
 boot();
+
 })();
 </script>
 </body>
