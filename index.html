@@ -1,1021 +1,380 @@
 
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0A0811">
 <title>VIBE AI</title>
-
 <style>
-:root {
-  --bg:#0A0811;
-  --panel:#171321;
-  --secondary:#211A2D;
-  --purple:#B44BFF;
-  --text:#FFFFFF;
-  --muted:#96909F;
-  --border:#332A40;
-}
-* { box-sizing:border-box; }
-html,body {
-  height:100%;
-  margin:0;
-  background:var(--bg);
-  color:var(--text);
-  font-family:Inter,system-ui,"Segoe UI",sans-serif;
-}
-button,input,textarea { font:inherit; }
-button { cursor:pointer;color:inherit; }
+:root{color-scheme:dark;--bg:#0A0811;--panel:#171321;--panel2:#211A2D;--line:#332A40;--text:#fff;--muted:#96909F;--purple:#B44BFF}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,"Segoe UI",sans-serif}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer;color:inherit}
+button:disabled{opacity:.5;cursor:not-allowed}
+.hidden{display:none!important}
+.app{height:100dvh;display:flex;overflow:hidden;background:radial-gradient(ellipse at 72% 12%,#B44BFF12,transparent 38%),var(--bg)}
+.sidebar{width:260px;flex:0 0 260px;background:#0d0b13;border-right:1px solid #292132;padding:19px 15px 14px;display:flex;flex-direction:column;transition:.2s;overflow:hidden}
+.sidebar.closed{width:0;flex-basis:0;padding:0;border:0}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 5px 22px;font-weight:800;font-size:21px}
+.brandmark{color:var(--purple);font-size:26px;text-shadow:0 0 20px var(--purple)}
+.newchat,.navbutton{height:43px;border:1px solid transparent;border-radius:12px;background:linear-gradient(110deg,#8738D5,var(--purple));box-shadow:0 0 22px #B44BFF25;color:white;font-size:13px;font-weight:700;margin-bottom:9px}
+.navbutton{background:var(--panel2);border-color:var(--line);box-shadow:none}
+.navbutton.active{border-color:var(--purple)}
+.history{overflow:auto;flex:1}
+.group-label{font-size:11px;color:#807889;padding:13px 9px 8px}
+.chatrow{display:flex;align-items:center;gap:8px;padding:10px 9px;border-radius:10px;color:#ddd;font-size:13px;margin:2px 0;white-space:nowrap}
+.chatrow:hover,.chatrow.active{background:var(--panel2)}
+.chatname{overflow:hidden;text-overflow:ellipsis;flex:1}
+.chatmenu{border:0;background:transparent;color:#888}
+.profile{border-top:1px solid #292132;padding:13px 5px 2px;display:flex;align-items:center;gap:10px}
+.avatar{width:32px;height:32px;border-radius:50%;background:#352347;display:grid;place-items:center;color:#E5C9FF}
+.profilemeta{min-width:0;flex:1}
+.profilemeta strong{display:block;font-size:12px}
+.profilemeta small{color:#85808E;font-size:10px}
+.main{min-width:0;flex:1;display:flex;flex-direction:column}
+.topbar{height:58px;display:flex;align-items:center;gap:12px;padding:0 22px;flex-shrink:0}
+.iconbtn{border:0;background:transparent;color:#bbb;width:36px;height:36px;border-radius:9px;font-size:19px}
+.iconbtn:hover{background:var(--panel2);color:white}
+.toplabel{font-size:13px;color:#aaa}
+.topright{margin-left:auto;display:flex;align-items:center;gap:10px}
+.plan{font-size:10px;border:1px solid #493A5B;color:#C6A8F0;padding:5px 9px;border-radius:20px}
+.view{flex:1;min-height:0;overflow:auto;padding:20px 24px 26px}
+.chatview{display:flex;flex-direction:column;align-items:center}
+.welcome{width:min(100%,790px);margin:auto auto 0;text-align:center;padding:24px 0 20px}
+.spark{color:var(--purple);font-size:27px;margin-bottom:12px;text-shadow:0 0 22px var(--purple)}
+.greeting{font-size:17px;color:#eee;margin-bottom:42px}
+.greeting span{color:#C58BFF}
+h1{font-size:clamp(30px,4vw,43px);letter-spacing:-1.5px;margin:0 0 13px;font-weight:750}
+.sub{font-size:13px;color:#999;line-height:1.6;margin:0 auto;max-width:490px}
+.suggestions{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin-top:27px}
+.suggestion{background:var(--panel);border:1px solid var(--line);color:#ccc;border-radius:22px;padding:10px 15px;font-size:11px}
+.suggestion:hover{border-color:var(--purple)}
+.composer-area{width:min(100%,1000px);margin:25px auto 0;flex-shrink:0}
+.composer{min-height:64px;border:1px solid #393044;background:#191521;border-radius:26px;display:flex;align-items:flex-end;gap:10px;padding:10px 12px 10px 16px;box-shadow:0 5px 24px #0005}
+.composer:focus-within{border-color:var(--purple)}
+#message{resize:none;outline:none;border:0;background:transparent;color:white;flex:1;min-width:0;min-height:38px;max-height:180px;padding:9px 0;font-size:14px;line-height:1.45}
+#message::placeholder{color:#85808D}
+.send{width:39px;height:39px;flex:0 0 39px;border:0;border-radius:50%;background:var(--purple);color:white;font-size:20px}
+.composer-note{text-align:center;color:#68616F;font-size:10px;margin-top:10px}
+.messages{width:min(100%,1000px);margin:0 auto;display:flex;flex-direction:column;gap:22px;padding:20px 0 8px}
+.message{display:flex;gap:12px;align-items:flex-start;font-size:14px;line-height:1.7;font-weight:600;white-space:pre-wrap;overflow-wrap:anywhere}
+.message .bubble{flex:1;min-width:0;font-size:15px;line-height:1.8}
+.message.user .bubble{background:#1a1720;border:1px solid #30293A;border-radius:18px;padding:12px 15px}
+.message .who{font-size:11px;font-weight:800;color:#A78BFA;margin-bottom:5px}
 
-.app {
-  height:100dvh;
-  display:flex;
-  overflow:hidden;
-  background:
-    radial-gradient(ellipse at 72% 12%,#B44BFF12,transparent 38%),
-    var(--bg);
-}
-.sidebar {
-  width:260px;
-  flex:0 0 260px;
-  background:#0d0b13;
-  border-right:1px solid #292132;
-  padding:19px 15px 14px;
-  display:flex;
-  flex-direction:column;
-  transition:.2s;
-  overflow:hidden;
-}
-.sidebar.closed {
-  width:0;
-  flex-basis:0;
-  padding:0;
-  border:0;
-}
-.brand {
-  display:flex;
-  align-items:center;
-  gap:10px;
-  padding:4px 5px 22px;
-  font-weight:800;
-  font-size:21px;
-}
-.brandmark {
-  color:var(--purple);
-  font-size:26px;
-  text-shadow:0 0 20px #B44BFF;
-}
-.newchat {
-  height:43px;
-  border:0;
-  border-radius:12px;
-  background:linear-gradient(110deg,#8738D5,#B44BFF);
-  box-shadow:0 0 22px #B44BFF25;
-  color:white;
-  font-size:13px;
-  font-weight:700;
-  margin-bottom:20px;
-}
-.history { overflow:auto;flex:1; }
-.group-label {
-  font-size:11px;
-  color:#807889;
-  padding:13px 9px 8px;
-}
-.chatrow {
-  display:flex;
-  align-items:center;
-  gap:8px;
-  padding:10px 9px;
-  border-radius:10px;
-  color:#ddd;
-  font-size:13px;
-  margin:2px 0;
-  white-space:nowrap;
-}
-.chatrow:hover,.chatrow.active { background:#211A2D; }
-.chatname {
-  overflow:hidden;
-  text-overflow:ellipsis;
-  flex:1;
-}
-.chatmenu {
-  border:0;
-  background:transparent;
-  color:#888;
-}
-.profile {
-  border-top:1px solid #292132;
-  padding:13px 5px 2px;
-  display:flex;
-  align-items:center;
-  gap:10px;
-}
-.avatar {
-  width:32px;
-  height:32px;
-  border-radius:50%;
-  background:#352347;
-  display:grid;
-  place-items:center;
-  color:#E5C9FF;
-}
-.profilemeta { min-width:0;flex:1; }
-.profilemeta strong {
-  display:block;
-  font-size:12px;
-}
-.profilemeta small {
-  color:#85808E;
-  font-size:10px;
-}
-.main {
-  min-width:0;
-  flex:1;
-  display:flex;
-  flex-direction:column;
-}
-.topbar {
-  height:58px;
-  display:flex;
-  align-items:center;
-  gap:12px;
-  padding:0 22px;
-  flex-shrink:0;
-}
-.iconbtn {
-  border:0;
-  background:transparent;
-  color:#bbb;
-  width:36px;
-  height:36px;
-  border-radius:9px;
-  font-size:19px;
-}
-.iconbtn:hover {
-  background:#211A2D;
-  color:white;
-}
-.toplabel { font-size:13px;color:#aaa; }
-.topright {
-  margin-left:auto;
-  display:flex;
-  align-items:center;
-  gap:10px;
-}
-.plan {
-  font-size:10px;
-  border:1px solid #493A5B;
-  color:#C6A8F0;
-  padding:5px 9px;
-  border-radius:20px;
-}
-.content {
-  flex:1;
-  min-height:0;
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  overflow:auto;
-  padding:20px 24px 26px;
-}
-.welcome {
-  width:min(100%,790px);
-  margin:auto auto 0;
-  text-align:center;
-  padding:24px 0 20px;
-}
-.spark {
-  color:var(--purple);
-  font-size:27px;
-  margin-bottom:12px;
-  text-shadow:0 0 22px var(--purple);
-}
-.greeting {
-  font-size:17px;
-  color:#eee;
-  margin-bottom:42px;
-}
-.greeting span { color:#C58BFF; }
-h1 {
-  font-size:clamp(30px,4vw,43px);
-  letter-spacing:-1.5px;
-  margin:0 0 13px;
-  font-weight:750;
-}
-.sub {
-  font-size:13px;
-  color:#999;
-  line-height:1.6;
-  margin:0 auto;
-  max-width:490px;
-}
-.suggestions {
-  display:flex;
-  gap:9px;
-  justify-content:center;
-  flex-wrap:wrap;
-  margin-top:27px;
-}
-.suggestion {
-  background:#171321;
-  border:1px solid #332A40;
-  color:#ccc;
-  border-radius:22px;
-  padding:10px 15px;
-  font-size:11px;
-}
-.suggestion:hover { border-color:var(--purple); }
-.composer-area {
-  width:min(100%,1000px);
-  margin:25px auto 0;
-  flex-shrink:0;
-}
-.composer {
-  min-height:64px;
-  border:1px solid #393044;
-  background:#191521;
-  border-radius:26px;
-  display:flex;
-  align-items:flex-end;
-  gap:10px;
-  padding:10px 12px 10px 16px;
-  box-shadow:0 5px 24px #0005;
-}
-.composer:focus-within { border-color:var(--purple); }
-#message {
-  resize:none;
-  outline:none;
-  border:0;
-  background:transparent;
-  color:white;
-  flex:1;
-  min-width:0;
-  min-height:38px;
-  max-height:180px;
-  padding:9px 0;
-  font-size:14px;
-  line-height:1.45;
-}
-#message::placeholder { color:#85808D; }
-.send {
-  width:39px;
-  height:39px;
-  flex:0 0 39px;
-  border:0;
-  border-radius:50%;
-  background:var(--purple);
-  color:white;
-  font-size:20px;
-}
-.send:disabled { opacity:.45; }
-.composer-note {
-  text-align:center;
-  color:#68616F;
-  font-size:10px;
-  margin-top:10px;
-}
-.messages {
-  width:min(100%,1000px);
-  margin:0 auto;
-  display:flex;
-  flex-direction:column;
-  gap:22px;
-  padding:20px 0 8px;
-}
-.message {
-  display:flex;
-  gap:12px;
-  align-items:flex-start;
-  font-size:14px;
-  line-height:1.7;
-  font-weight:600;
-  white-space:pre-wrap;
-  overflow-wrap:anywhere;
-}
-.message .bubble {
-  flex:1;
-  min-width:0;
-  font-size:15px;
-  line-height:1.8;
-}
-.message.user .bubble {
-  background:#1a1720;
-  border:1px solid #30293A;
-  border-radius:18px;
-  padding:12px 15px;
-}
-.message .who {
-  font-size:11px;
-  font-weight:800;
-  color:#A78BFA;
-  margin-bottom:5px;
-}
-.hidden { display:none!important; }
+/* Provider login */
+.auth-screen{position:fixed;inset:0;background:#080611F5;display:grid;place-items:center;padding:20px;z-index:10;overflow:auto}
+.auth-card{width:min(100%,390px);background:#111018;border:1px solid #382B48;border-radius:21px;padding:28px;box-shadow:0 20px 80px #000}
+.auth-brand{text-align:center;margin-bottom:25px}
+.auth-brand-icon{font-size:35px;color:var(--purple);text-shadow:0 0 24px var(--purple)}
+.auth-card h2{margin:7px 0;font-size:25px;font-weight:800;text-align:center}
+.auth-card p{text-align:center;margin:0 0 23px;color:#999;font-size:12px;line-height:1.6}
+.provider-button{width:100%;min-height:49px;margin:8px 0;padding:12px 15px;display:flex;align-items:center;justify-content:center;gap:12px;border-radius:12px;border:1px solid #393044;background:var(--panel2);color:white;font-weight:700;font-size:13px;transition:.2s}
+.provider-button:hover{border-color:var(--purple);transform:translateY(-1px)}
+.google-provider{background:#fff;color:#202124;border-color:#fff}
+.facebook-provider{background:#1877F2;border-color:#1877F2}
+.provider-mark{font-size:20px;font-weight:800}
+.google-mark{color:#4285F4}
+.facebook-mark{color:white;font-size:23px;font-family:Arial,sans-serif}
+.auth-switch{display:block;margin-top:19px;background:none;border:0;color:#C58BFF;font-size:12px;width:100%}
+.error{color:#ff9292;font-size:12px;min-height:18px;margin-top:8px;text-align:center}
+.auth-footnote{font-size:10px!important;color:#716b78!important;margin:14px 0 0!important}
+.notice{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#24202B;border:1px solid #493A5B;color:#eee;padding:10px 15px;border-radius:12px;font-size:12px;z-index:30;max-width:90%;text-align:center}
 
-/* AUTHENTICATION */
-.auth-screen {
-  position:fixed;
-  inset:0;
-  background:#080611F5;
-  display:grid;
-  place-items:center;
-  padding:20px;
-  z-index:10;
-  overflow:auto;
-}
-.auth-card {
-  width:min(100%,390px);
-  background:#111018;
-  border:1px solid #382B48;
-  border-radius:21px;
-  padding:28px;
-  box-shadow:0 20px 80px #000;
-}
-.auth-brand {
-  text-align:center;
-  margin-bottom:25px;
-}
-.auth-brand-icon {
-  font-size:35px;
-  color:var(--purple);
-  text-shadow:0 0 24px var(--purple);
-}
-.auth-card h2 {
-  margin:7px 0;
-  font-size:25px;
-  font-weight:800;
-  text-align:center;
-}
-.auth-card p {
-  text-align:center;
-  margin:0 0 23px;
-  color:#999;
-  font-size:12px;
-  line-height:1.6;
-}
-.provider-button {
-  width:100%;
-  min-height:49px;
-  margin:8px 0;
-  padding:12px 15px;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  gap:12px;
-  border-radius:12px;
-  border:1px solid #393044;
-  background:#211A2D;
-  color:white;
-  font-weight:700;
-  font-size:13px;
-  transition:.2s;
-}
-.provider-button:hover {
-  border-color:var(--purple);
-  transform:translateY(-1px);
-}
-.google-provider {
-  background:#fff;
-  color:#202124;
-  border-color:#fff;
-}
-.facebook-provider {
-  background:#1877F2;
-  border-color:#1877F2;
-}
-.provider-mark {
-  font-size:20px;
-  font-weight:800;
-}
-.google-mark { color:#4285F4; }
-.facebook-mark {
-  color:white;
-  font-size:23px;
-  font-family:Arial,sans-serif;
-}
-.auth-switch {
-  display:block;
-  margin-top:19px;
-  background:none;
-  border:0;
-  color:#C58BFF;
-  font-size:12px;
-  width:100%;
-}
-.error {
-  color:#ff9292;
-  font-size:12px;
-  min-height:18px;
-  margin-top:8px;
-  text-align:center;
-}
-.notice {
-  position:fixed;
-  bottom:20px;
-  left:50%;
-  transform:translateX(-50%);
-  background:#24202B;
-  border:1px solid #493A5B;
-  color:#eee;
-  padding:10px 15px;
-  border-radius:12px;
-  font-size:12px;
-  z-index:20;
-  max-width:90%;
-  text-align:center;
-}
-@media(max-width:700px) {
-  .sidebar {
-    position:absolute;
-    z-index:5;
-    height:100%;
-    box-shadow:12px 0 35px #0009;
-  }
-  .sidebar.closed { display:none; }
-  .topbar { padding:0 12px; }
-  .content { padding:12px 15px 18px; }
-  .greeting { margin-bottom:36px; }
-  h1 { font-size:31px; }
-}
+/* Coding workspace */
+.codeview{height:100%;display:flex;flex-direction:column;gap:14px}
+.codehead{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.codehead h2{font-size:20px;margin:0}
+.muted{color:var(--muted);font-size:12px}
+.codecontrols{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-left:auto}
+select,input{background:#171321;color:#fff;border:1px solid #3b3048;border-radius:9px;padding:10px 12px;min-height:38px}
+.action{background:linear-gradient(110deg,#8738D5,var(--purple));border:0;border-radius:9px;padding:10px 14px;font-weight:700;color:#fff}
+.secondary{background:#211A2D;border:1px solid #3b3048;border-radius:9px;padding:10px 14px;color:#fff}
+.codegrid{min-height:0;flex:1;display:grid;grid-template-columns:minmax(190px,250px) minmax(0,1fr);gap:12px}
+.filepanel,.editorpanel{border:1px solid #332A40;border-radius:13px;background:#100D17;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.paneltitle{padding:12px 14px;border-bottom:1px solid #30263A;font-size:12px;font-weight:800;color:#D9C5F2}
+.filelist{padding:8px;overflow:auto;flex:1}
+.fileitem{display:block;width:100%;text-align:left;background:transparent;border:0;border-radius:7px;padding:9px;color:#D9D2E0;font-size:12px;overflow-wrap:anywhere}
+.fileitem:hover{background:#211A2D}
+.fileitem.folder{color:#C58BFF}
+.editorbar{display:flex;align-items:center;gap:8px;padding:9px 12px;border-bottom:1px solid #30263A;flex-wrap:wrap}
+.editorbar strong{font-size:12px;flex:1;min-width:100px}
+.editor{flex:1;min-height:240px;width:100%;resize:none;border:0;outline:none;background:#0B0910;color:#EAE5F2;padding:14px;font:12px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;tab-size:2}
+.airow{display:flex;gap:8px;padding:10px;border-top:1px solid #30263A}
+.airow input{flex:1;min-width:0}
+.buildrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.statusline{font-size:11px;color:#AFA6B9;min-width:150px}
+.runlist{font-size:11px;color:#BEB5C9;max-height:95px;overflow:auto}
+.smallnote{font-size:10px;color:#8c8496}
+@media(max-width:800px){.sidebar{width:215px;flex-basis:215px}.view{padding:14px}.codegrid{grid-template-columns:1fr;grid-template-rows:190px minmax(350px,1fr)}.filepanel{min-height:160px}.editorpanel{min-height:400px}.codecontrols{margin-left:0}}
+@media(max-width:600px){.sidebar{position:absolute;z-index:5;height:100%;box-shadow:12px 0 35px #0009}.sidebar.closed{display:none}.topbar{padding:0 12px}.greeting{margin-bottom:30px}h1{font-size:31px}.codehead{align-items:flex-start}.codecontrols{width:100%}.codecontrols select{flex:1}}
 </style>
 </head>
-
 <body>
 <div class="app">
-
-<aside class="sidebar" id="sidebar">
-  <div class="brand">
-    <span class="brandmark">✦</span>
-    <span>VIBE AI</span>
-  </div>
-
-  <button class="newchat" id="newChat">＋ &nbsp; New Chat</button>
-
-  <div class="history" id="history">
-    <div class="group-label">YOUR CHATS</div>
-  </div>
-
-  <div class="profile">
-    <div class="avatar" id="avatar">V</div>
-    <div class="profilemeta">
-      <strong id="profileName">Guest</strong>
-      <small id="profilePlan">Guest session</small>
-    </div>
-    <button class="iconbtn" id="accountBtn">⋯</button>
-  </div>
-</aside>
-
-<main class="main">
-  <header class="topbar">
-    <button class="iconbtn" id="toggleSidebar">☰</button>
-    <span class="toplabel">VIBE AI</span>
-    <div class="topright">
-      <span class="plan" id="planBadge">GUEST</span>
-      <button class="iconbtn" id="loginTop" aria-label="Account">↗</button>
-    </div>
-  </header>
-
-  <section class="content" id="content">
-
-    <div class="welcome" id="welcome">
-      <div class="spark">✦</div>
-      <div class="greeting">Welcome to <span>VIBE AI</span></div>
-      <h1>How can I help you?</h1>
-      <p class="sub">
-        It all starts with a prompt. Ask anything, explore an idea,
-        or create something new.
-      </p>
-
-      <div class="suggestions">
-        <button class="suggestion">✦ &nbsp; Help me learn something</button>
-        <button class="suggestion">⌘ &nbsp; Help me write</button>
-        <button class="suggestion">▤ &nbsp; Explain a topic</button>
-        <button class="suggestion">◇ &nbsp; Brainstorm ideas</button>
+  <aside class="sidebar" id="sidebar">
+    <div class="brand"><span class="brandmark">✦</span><span>VIBE AI</span></div>
+    <button class="newchat" id="newChat">＋ &nbsp; New Chat</button>
+    <button class="navbutton" id="openCode">⌘ &nbsp; Code workspace</button>
+    <div class="history" id="history"><div class="group-label">YOUR CHATS</div></div>
+    <div class="profile"><div class="avatar" id="avatar">V</div><div class="profilemeta"><strong id="profileName">Guest</strong><small id="profilePlan">Guest session</small></div><button class="iconbtn" id="accountBtn">⋯</button></div>
+  </aside>
+  <main class="main">
+    <header class="topbar"><button class="iconbtn" id="toggleSidebar">☰</button><span class="toplabel">VIBE AI</span><div class="topright"><span class="plan" id="planBadge">GUEST</span><button class="iconbtn" id="loginTop" aria-label="Account">↗</button></div></header>
+    <section class="view chatview" id="chatView">
+      <div class="welcome" id="welcome"><div class="spark">✦</div><div class="greeting">Welcome to <span>VIBE AI</span></div><h1>How can I help you?</h1><p class="sub">It all starts with a prompt. Ask anything, explore an idea, or create something new.</p><div class="suggestions"><button class="suggestion">✦ &nbsp; Help me learn something</button><button class="suggestion">⌘ &nbsp; Help me write</button><button class="suggestion">▤ &nbsp; Explain a topic</button><button class="suggestion">◇ &nbsp; Brainstorm ideas</button></div></div>
+      <div class="messages hidden" id="messages"></div>
+      <div class="composer-area"><div class="composer"><button class="iconbtn" id="attachBtn" title="Attachments coming soon">＋</button><textarea id="message" rows="1" placeholder="Message VIBE AI..."></textarea><button class="send" id="sendBtn">↑</button></div><div class="composer-note">VIBE AI can make mistakes. Check important information.</div></div>
+    </section>
+    <section class="view hidden" id="codeView">
+      <div class="codeview">
+        <div class="codehead"><div><h2>VIBE AI CODE</h2><div class="muted">Browse repositories, edit files and run GitHub Actions.</div></div><div class="codecontrols"><select id="repoSelect"><option value="">Choose a GitHub repository</option></select><button class="secondary" id="refreshRepos">Refresh</button></div></div>
+        <div class="codegrid">
+          <aside class="filepanel"><div class="paneltitle">REPOSITORY FILES</div><div class="filelist" id="fileList"><div class="smallnote">Sign in with GitHub, then choose a repository.</div></div></aside>
+          <section class="editorpanel"><div class="editorbar"><strong id="fileName">No file selected</strong><button class="secondary" id="saveFile" disabled>Save to GitHub</button></div><textarea class="editor" id="codeEditor" spellcheck="false" placeholder="Select a repository file to view and edit its contents..."></textarea><div class="airow"><input id="aiInstruction" placeholder="Ask VIBE to modify this file..."><button class="action" id="askCodeAI">Ask VIBE</button></div></section>
+        </div>
+        <div class="buildrow"><select id="workflowSelect"><option value="">Select workflow</option></select><button class="action" id="runBuild">Run build</button><button class="secondary" id="refreshRuns">Refresh runs</button><span class="statusline" id="buildStatus">No build selected.</span></div>
+        <div class="runlist" id="runList"></div>
+        <div class="smallnote">AI edits are previewed before saving. Saving creates a GitHub commit. Builds run through the repository's configured GitHub Actions workflows.</div>
       </div>
-    </div>
-
-    <div class="messages hidden" id="messages"></div>
-
-    <div class="composer-area">
-      <div class="composer">
-        <button class="iconbtn" id="attachBtn" title="Attachments coming soon">＋</button>
-        <textarea id="message" rows="1" placeholder="Message VIBE AI..."></textarea>
-        <button class="send" id="sendBtn">↑</button>
-      </div>
-      <div class="composer-note">VIBE AI can make mistakes. Check important information.</div>
-    </div>
-  </section>
-</main>
+    </section>
+  </main>
 </div>
 
-<!-- NEW PROVIDER-ONLY AUTH SCREEN -->
 <div class="auth-screen hidden" id="authScreen">
   <div class="auth-card">
-    <div class="auth-brand">
-      <div class="auth-brand-icon">✦</div>
-      <h2>Welcome to VIBE AI</h2>
-    </div>
-
+    <div class="auth-brand"><div class="auth-brand-icon">✦</div><h2>Welcome to VIBE AI</h2></div>
     <p>Choose how you want to continue.</p>
-
-    <button class="provider-button google-provider"
-            id="googleLogin" type="button">
-      <span class="provider-mark google-mark">G</span>
-      Continue with Google
-    </button>
-
-    <button class="provider-button"
-            id="githubLogin" type="button">
-      <span class="provider-mark">●</span>
-      Continue with GitHub
-    </button>
-
-    <button class="provider-button facebook-provider"
-            id="facebookLogin" type="button">
-      <span class="provider-mark facebook-mark">f</span>
-      Continue with Facebook
-    </button>
-
+    <button class="provider-button google-provider" id="googleLogin" type="button"><span class="provider-mark google-mark">G</span>Continue with Google</button>
+    <button class="provider-button" id="githubLogin" type="button"><span class="provider-mark">●</span>Continue with GitHub</button>
+    <button class="provider-button facebook-provider" id="facebookLogin" type="button"><span class="provider-mark facebook-mark">f</span>Continue with Facebook</button>
     <div class="error" id="authError"></div>
-
-    <button class="auth-switch" id="authCancel" type="button">
-      Continue as guest
-    </button>
+    <button class="auth-switch" id="authCancel" type="button">Continue as guest</button>
+    <p class="auth-footnote">Google and Facebook require their own provider credentials. GitHub sign-in is available when configured.</p>
   </div>
 </div>
-
 <div class="notice hidden" id="notice"></div>
 
 <script>
 (()=>{
 "use strict";
+const $=id=>document.getElementById(id);
+const API="https://wandering-bird-a01a.samsedycomedy.workers.dev";
+let token=localStorage.getItem("vibe_token")||"",user=null,currentChat=null,chats=[],busy=false;
+let currentRepo=null,currentBranch="",currentFile=null,currentSha=null;
+const GUEST_KEY="vibe_guest_v1";
 
-const $ = id => document.getElementById(id);
-const API = "https://wandering-bird-a01a.samsedycomedy.workers.dev";
-
-let token = localStorage.getItem("vibe_token") || "";
-let user = null;
-let currentChat = null;
-let chats = [];
-let busy = false;
-
-const GUEST_KEY = "vibe_guest_v1";
-
-function guestState() {
-  let g;
-  try {
-    g = JSON.parse(localStorage.getItem(GUEST_KEY) || "null");
-  } catch {}
-
-  if (!g || !g.startedAt || Date.now()-g.startedAt > 86400000) {
-    g = {
-      startedAt:Date.now(),
-      date:new Date().toISOString().slice(0,10),
-      used:0,
-      chats:[],
-      active:null
-    };
-    saveGuest(g);
+function guestState(){
+ let g;
+ try{g=JSON.parse(localStorage.getItem(GUEST_KEY)||"null")}catch{}
+ if(!g||!g.startedAt||Date.now()-g.startedAt>86400000){
+  g={startedAt:Date.now(),date:new Date().toISOString().slice(0,10),used:0,chats:[],active:null};saveGuest(g);
+ }
+ if(g.date!==new Date().toISOString().slice(0,10)){g.date=new Date().toISOString().slice(0,10);g.used=0;saveGuest(g)}
+ return g;
+}
+function saveGuest(g){localStorage.setItem(GUEST_KEY,JSON.stringify(g))}
+function notify(s){const n=$("notice");n.textContent=s;n.classList.remove("hidden");clearTimeout(notify.timer);notify.timer=setTimeout(()=>n.classList.add("hidden"),4000)}
+async function api(path,options={}){
+ const headers={"Content-Type":"application/json",...(options.headers||{})};
+ if(token)headers.Authorization="Bearer "+token;
+ const r=await fetch(API+path,{...options,headers});
+ let d={};try{d=await r.json()}catch{}
+ if(!r.ok)throw Error(d.error||"Request failed ("+r.status+")");
+ return d;
+}
+function showAuth(){$("authScreen").classList.remove("hidden");$("authError").textContent=""}
+function hideAuth(){$("authScreen").classList.add("hidden")}
+function renderUser(){
+ $("profileName").textContent=user?user.email.split("@")[0]:"Guest";
+ $("profilePlan").textContent=user?(user.role==="owner"?"OWNER · PRO":user.plan.toUpperCase()+" PLAN"):"Guest session";
+ $("avatar").textContent=user?user.email[0].toUpperCase():"V";
+ $("planBadge").textContent=user?(user.role==="owner"?"OWNER":user.plan.toUpperCase()):"GUEST";
+ $("loginTop").textContent=user?"↪":"↗";
+}
+function resizeInput(){const t=$("message");t.style.height="auto";t.style.height=Math.min(t.scrollHeight,180)+"px"}
+function newChat(){
+ currentChat=null;$("messages").innerHTML="";$("messages").classList.add("hidden");$("welcome").classList.remove("hidden");$("message").value="";resizeInput();
+ if(!user){const g=guestState();g.active=null;saveGuest(g);renderChats()}
+}
+function addMessage(role,text){
+ $("welcome").classList.add("hidden");$("messages").classList.remove("hidden");
+ const row=document.createElement("div");row.className="message "+role;
+ const b=document.createElement("div");b.className="bubble";
+ const w=document.createElement("div");w.className="who";w.textContent=role==="user"?"You":"VIBE AI";
+ const body=document.createElement("div");body.textContent=text;b.append(w,body);row.append(b);$("messages").append(row);
+ $("chatView").scrollTop=$("chatView").scrollHeight;return body;
+}
+function renderChats(){
+ const el=$("history");el.innerHTML='<div class="group-label">RECENT</div>';
+ const list=user?chats:guestState().chats;
+ if(!list.length){const x=document.createElement("div");x.style.cssText="padding:8px 9px;color:#777;font-size:12px";x.textContent="Your conversations will appear here.";el.append(x);return}
+ list.forEach(c=>{
+  const row=document.createElement("div");row.className="chatrow"+(c.id===currentChat?" active":"");
+  const name=document.createElement("span");name.className="chatname";name.textContent=c.title||"New Chat";row.append(name);
+  if(user){
+   const del=document.createElement("button");del.className="chatmenu";del.textContent="⋯";
+   del.onclick=async e=>{e.stopPropagation();if(!confirm("Delete this conversation?"))return;try{await api("/api/chats/"+encodeURIComponent(c.id),{method:"DELETE"});if(currentChat===c.id)newChat();await loadChats()}catch(err){notify(err.message)}};
+   row.append(del);
   }
-
-  if (g.date !== new Date().toISOString().slice(0,10)) {
-    g.date = new Date().toISOString().slice(0,10);
-    g.used = 0;
-    saveGuest(g);
+  row.onclick=()=>openChat(c.id);el.append(row);
+ });
+}
+async function loadChats(){if(!user)return;try{const d=await api("/api/chats");chats=d.chats||[];renderChats()}catch(e){notify(e.message)}}
+async function openChat(id){
+ if(user){
+  try{const d=await api("/api/chats/"+encodeURIComponent(id));currentChat=id;$("messages").innerHTML="";$("welcome").classList.add("hidden");$("messages").classList.remove("hidden");(d.messages||[]).forEach(m=>addMessage(m.role,m.content));renderChats()}
+  catch(e){notify(e.message)}
+  return;
+ }
+ const g=guestState(),c=g.chats.find(x=>x.id===id);if(!c)return;
+ g.active=id;saveGuest(g);currentChat=id;$("messages").innerHTML="";$("welcome").classList.add("hidden");$("messages").classList.remove("hidden");c.messages.forEach(m=>addMessage(m.role,m.content));renderChats();
+}
+async function sendMessage(){
+ const message=$("message").value.trim();if(!message||busy)return;
+ busy=true;$("sendBtn").disabled=true;$("message").value="";resizeInput();addMessage("user",message);const pending=addMessage("assistant","Thinking…");
+ try{
+  if(user){
+   if(!currentChat){const c=await api("/api/chats",{method:"POST",body:JSON.stringify({title:message.slice(0,60)})});currentChat=c.id}
+   const d=await api("/api/chats/"+encodeURIComponent(currentChat)+"/messages",{method:"POST",body:JSON.stringify({message})});pending.textContent=d.reply||"";await loadChats();
+  }else{
+   const g=guestState();if(g.used>=10)throw Error("Your 10 guest messages for today have been used. Sign in to continue.");
+   let c=g.chats.find(x=>x.id===g.active);
+   if(!c){c={id:crypto.randomUUID(),title:message.slice(0,45),messages:[]};g.chats.unshift(c);g.active=c.id;currentChat=c.id}
+   const d=await api("/api/guest/chat",{method:"POST",body:JSON.stringify({message,history:c.messages.slice(-16)})});
+   c.messages.push({role:"user",content:message},{role:"assistant",content:d.reply});g.used++;saveGuest(g);pending.textContent=d.reply||"";renderChats();
   }
-
-  return g;
+ }catch(e){pending.textContent="Sorry, "+e.message;notify(e.message)}
+ finally{busy=false;$("sendBtn").disabled=false;$("message").focus()}
 }
 
-function saveGuest(g) {
-  localStorage.setItem(GUEST_KEY,JSON.stringify(g));
+// GitHub OAuth return to VIBE.
+async function finishGithubLogin(){
+ const p=new URLSearchParams(location.search),status=p.get("github");if(!status)return;
+ const ticket=p.get("ticket"),reason=p.get("reason");history.replaceState({},document.title,location.pathname);
+ if(status!=="success"||!ticket){
+  const reasons={authorization_cancelled:"GitHub authorization was cancelled.",verified_email_required:"Your GitHub account needs a verified email address.",account_already_linked:"This GitHub account is linked to another VIBE account.",invalid_state:"The sign-in session expired. Try again.",token_exchange_failed:"GitHub could not authorize the account."};
+  notify(reasons[reason]||"GitHub sign-in failed. Try again.");showAuth();return;
+ }
+ try{
+  const d=await api("/api/auth/github/exchange",{method:"POST",body:JSON.stringify({ticket})});
+  token=d.token;user=d.user;localStorage.setItem("vibe_token",token);hideAuth();renderUser();newChat();await loadChats();notify("Welcome to VIBE AI!");
+ }catch(e){notify(e.message);showAuth()}
 }
 
-function notify(s) {
-  const n = $("notice");
-  n.textContent = s;
-  n.classList.remove("hidden");
-  clearTimeout(notify.timer);
-  notify.timer = setTimeout(()=>n.classList.add("hidden"),3500);
+// Code workspace views and repository browsing.
+function activeView(view){$("chatView").classList.toggle("hidden",view!=="chat");$("codeView").classList.toggle("hidden",view!=="code");$("openCode").classList.toggle("active",view==="code")}
+async function loadRepos(){
+ if(!user){showAuth();notify("Sign in with GitHub to open your repositories.");return}
+ try{
+  const d=await api("/api/github/repos"),sel=$("repoSelect");sel.innerHTML='<option value="">Choose a repository</option>';
+  (d.repos||[]).forEach(r=>{const o=document.createElement("option");o.value=r.full_name;o.textContent=(r.private?"🔒 ":"")+r.full_name;o.dataset.branch=r.default_branch||"main";sel.append(o)});
+  if(!d.repos?.length)notify("No repositories returned. Check the GitHub App installation and selected repositories.");else notify("Repositories loaded.");
+ }catch(e){notify(e.message)}
+}
+function repoParts(){if(!currentRepo)return null;const [owner,...parts]=currentRepo.split("/");return{owner,repo:parts.join("/")}}
+async function loadFolder(path=""){
+ const rp=repoParts();if(!rp)return;
+ const list=$("fileList");list.innerHTML="<div class='smallnote'>Loading files...</div>";
+ try{
+  const d=await api(`/api/github/repos/${encodeURIComponent(rp.owner)}/${encodeURIComponent(rp.repo)}/contents?path=${encodeURIComponent(path)}&ref=${encodeURIComponent(currentBranch)}`);
+  list.innerHTML="";
+  if(path){const up=path.split("/").slice(0,-1).join("/");const btn=document.createElement("button");btn.className="fileitem folder";btn.textContent="↰ ..";btn.onclick=()=>loadFolder(up);list.append(btn)}
+  (d.items||[]).forEach(item=>{const btn=document.createElement("button");btn.className="fileitem "+(item.type==="dir"?"folder":"");btn.textContent=(item.type==="dir"?"▸ ":"▤ ")+item.name;btn.onclick=()=>item.type==="dir"?loadFolder(item.path):loadFile(item.path);list.append(btn)});
+  if(!d.items?.length)list.innerHTML="<div class='smallnote'>This folder is empty.</div>";
+ }catch(e){list.innerHTML="<div class='smallnote'>Unable to load files.</div>";notify(e.message)}
+}
+async function loadFile(path){
+ const rp=repoParts();if(!rp)return;
+ try{
+  const d=await api(`/api/github/repos/${encodeURIComponent(rp.owner)}/${encodeURIComponent(rp.repo)}/file?path=${encodeURIComponent(path)}&ref=${encodeURIComponent(currentBranch)}`);
+  currentFile=d.path;currentSha=d.sha;$("fileName").textContent=d.path;$("codeEditor").value=d.content||"";$("saveFile").disabled=false;notify("File loaded: "+d.path);
+ }catch(e){notify(e.message)}
+}
+async function loadWorkflows(){
+ const rp=repoParts();if(!rp)return;
+ try{
+  const d=await api(`/api/github/repos/${encodeURIComponent(rp.owner)}/${encodeURIComponent(rp.repo)}/workflows`),sel=$("workflowSelect");
+  sel.innerHTML='<option value="">Select workflow</option>';
+  (d.workflows||[]).filter(w=>w.state==="active").forEach(w=>{const o=document.createElement("option");o.value=w.id;o.textContent=w.name;sel.append(o)});
+  if(!d.workflows?.length)$("buildStatus").textContent="No GitHub Actions workflows found.";
+ }catch(e){notify(e.message)}
+}
+async function saveFile(){
+ const rp=repoParts();if(!rp||!currentFile)return;const btn=$("saveFile");btn.disabled=true;
+ try{
+  const d=await api(`/api/github/repos/${encodeURIComponent(rp.owner)}/${encodeURIComponent(rp.repo)}/file`,{method:"PUT",body:JSON.stringify({path:currentFile,content:$("codeEditor").value,sha:currentSha,branch:currentBranch,message:"Update "+currentFile+" using VIBE AI"})});
+  currentSha=d.sha||currentSha;notify("Saved and committed to GitHub.");if(d.commit)$("buildStatus").textContent="Commit: "+d.commit;
+ }catch(e){notify(e.message)}
+ finally{btn.disabled=false}
+}
+async function askCode(){
+ const rp=repoParts(),instruction=$("aiInstruction").value.trim();
+ if(!rp||!currentFile){notify("Choose a repository file first.");return}
+ if(!instruction){notify("Describe the code change you want.");return}
+ const btn=$("askCodeAI");btn.disabled=true;btn.textContent="Working...";
+ try{
+  const d=await api("/api/github/assist",{method:"POST",body:JSON.stringify({owner:rp.owner,repo:rp.repo,path:currentFile,instruction})});
+  if(!d.suggestedContent)throw Error("VIBE did not return updated code.");
+  if(!confirm("VIBE prepared an updated file. Replace the editor contents with this preview?"))return;
+  $("codeEditor").value=d.suggestedContent;currentSha=d.sha;notify("AI edit loaded for review. Click Save to commit it to GitHub.");
+ }catch(e){notify(e.message)}
+ finally{btn.disabled=false;btn.textContent="Ask VIBE"}
+}
+async function runBuild(){
+ const rp=repoParts(),workflow=$("workflowSelect").value;if(!rp||!workflow){notify("Choose a repository and workflow first.");return}
+ $("buildStatus").textContent="Starting GitHub Actions...";
+ try{await api(`/api/github/repos/${encodeURIComponent(rp.owner)}/${encodeURIComponent(rp.repo)}/dispatch`,{method:"POST",body:JSON.stringify({workflow_id:workflow,ref:currentBranch||"main"})});$("buildStatus").textContent="Build requested. Refresh runs to see its status.";await loadRuns()}
+ catch(e){$("buildStatus").textContent=e.message;notify(e.message)}
+}
+async function loadRuns(){
+ const rp=repoParts();if(!rp)return;
+ try{
+  const d=await api(`/api/github/repos/${encodeURIComponent(rp.owner)}/${encodeURIComponent(rp.repo)}/runs`),el=$("runList");el.innerHTML="";
+  (d.runs||[]).forEach(r=>{const a=document.createElement("a");a.href=r.html_url;a.target="_blank";a.rel="noopener";a.style="display:block;color:#C58BFF;margin:5px 0";a.textContent=`${r.display_title||r.name} — ${r.status}${r.conclusion?" / "+r.conclusion:""} (${r.branch})`;el.append(a)});
+  if(!d.runs?.length)el.textContent="No recent workflow runs.";
+ }catch(e){notify(e.message)}
 }
 
-async function api(path,options={}) {
-  const headers = {
-    "Content-Type":"application/json",
-    ...(options.headers || {})
-  };
-
-  if (token) headers.Authorization = "Bearer " + token;
-
-  const response = await fetch(API+path,{
-    ...options,
-    headers
-  });
-
-  let data = {};
-  try { data = await response.json(); } catch {}
-
-  if (!response.ok) {
-    throw Error(data.error || "Request failed ("+response.status+")");
-  }
-
-  return data;
-}
-
-function showAuth() {
-  $("authScreen").classList.remove("hidden");
-  $("authError").textContent = "";
-}
-
-function hideAuth() {
-  $("authScreen").classList.add("hidden");
-}
-
-function renderUser() {
-  $("profileName").textContent = user
-    ? user.email.split("@")[0]
-    : "Guest";
-
-  $("profilePlan").textContent = user
-    ? (user.role==="owner" ? "OWNER · PRO" : user.plan.toUpperCase()+" PLAN")
-    : "Guest session";
-
-  $("avatar").textContent = user
-    ? user.email[0].toUpperCase()
-    : "V";
-
-  $("planBadge").textContent = user
-    ? (user.role==="owner" ? "OWNER" : user.plan.toUpperCase())
-    : "GUEST";
-
-  $("loginTop").textContent = user ? "↪" : "↗";
-}
-
-function resizeInput() {
-  const t = $("message");
-  t.style.height = "auto";
-  t.style.height = Math.min(t.scrollHeight,180)+"px";
-}
-
-function newChat() {
-  currentChat = null;
-  $("messages").innerHTML = "";
-  $("messages").classList.add("hidden");
-  $("welcome").classList.remove("hidden");
-  $("message").value = "";
-  resizeInput();
-
-  if (!user) {
-    const g = guestState();
-    g.active = null;
-    saveGuest(g);
-    renderChats();
-  }
-}
-
-function addMessage(role,text) {
-  $("welcome").classList.add("hidden");
-  $("messages").classList.remove("hidden");
-
-  const row = document.createElement("div");
-  row.className = "message "+role;
-
-  const bubble = document.createElement("div");
-  bubble.className = "bubble";
-
-  const who = document.createElement("div");
-  who.className = "who";
-  who.textContent = role==="user" ? "You" : "VIBE AI";
-
-  const body = document.createElement("div");
-  body.textContent = text;
-
-  bubble.append(who,body);
-  row.append(bubble);
-  $("messages").append(row);
-  $("content").scrollTop = $("content").scrollHeight;
-
-  return body;
-}
-
-function renderChats() {
-  const el = $("history");
-  el.innerHTML = '<div class="group-label">RECENT</div>';
-
-  const list = user ? chats : guestState().chats;
-
-  if (!list.length) {
-    const x = document.createElement("div");
-    x.style.cssText = "padding:8px 9px;color:#777;font-size:12px";
-    x.textContent = "Your conversations will appear here.";
-    el.append(x);
-    return;
-  }
-
-  list.forEach(c=>{
-    const row = document.createElement("div");
-    row.className = "chatrow"+(c.id===currentChat?" active":"");
-
-    const name = document.createElement("span");
-    name.className = "chatname";
-    name.textContent = c.title || "New Chat";
-    row.append(name);
-
-    if (user) {
-      const del = document.createElement("button");
-      del.className = "chatmenu";
-      del.textContent = "⋯";
-
-      del.onclick = async e=>{
-        e.stopPropagation();
-        if (!confirm("Delete this conversation?")) return;
-
-        try {
-          await api("/api/chats/"+encodeURIComponent(c.id),{
-            method:"DELETE"
-          });
-          if (currentChat===c.id) newChat();
-          await loadChats();
-        } catch(err) {
-          notify(err.message);
-        }
-      };
-
-      row.append(del);
-    }
-
-    row.onclick = ()=>openChat(c.id);
-    el.append(row);
-  });
-}
-
-async function loadChats() {
-  if (!user) return;
-
-  try {
-    const d = await api("/api/chats");
-    chats = d.chats || [];
-    renderChats();
-  } catch(e) {
-    notify(e.message);
-  }
-}
-
-async function openChat(id) {
-  if (user) {
-    try {
-      const d = await api("/api/chats/"+encodeURIComponent(id));
-      currentChat = id;
-      $("messages").innerHTML = "";
-      $("welcome").classList.add("hidden");
-      $("messages").classList.remove("hidden");
-
-      (d.messages||[]).forEach(m=>addMessage(m.role,m.content));
-      renderChats();
-    } catch(e) {
-      notify(e.message);
-    }
-    return;
-  }
-
-  const g = guestState();
-  const c = g.chats.find(x=>x.id===id);
-  if (!c) return;
-
-  g.active = id;
-  saveGuest(g);
-  currentChat = id;
-  $("messages").innerHTML = "";
-  $("welcome").classList.add("hidden");
-  $("messages").classList.remove("hidden");
-  c.messages.forEach(m=>addMessage(m.role,m.content));
-  renderChats();
-}
-
-async function sendMessage() {
-  const message = $("message").value.trim();
-  if (!message || busy) return;
-
-  busy = true;
-  $("sendBtn").disabled = true;
-  $("message").value = "";
-  resizeInput();
-
-  addMessage("user",message);
-  const pending = addMessage("assistant","Thinking…");
-
-  try {
-    if (user) {
-      if (!currentChat) {
-        const c = await api("/api/chats",{
-          method:"POST",
-          body:JSON.stringify({title:message.slice(0,60)})
-        });
-        currentChat = c.id;
-      }
-
-      const d = await api(
-        "/api/chats/"+encodeURIComponent(currentChat)+"/messages",
-        {
-          method:"POST",
-          body:JSON.stringify({message})
-        }
-      );
-
-      pending.textContent = d.reply || "";
-      await loadChats();
-    } else {
-      const g = guestState();
-
-      if (g.used>=10) {
-        throw Error("Your 10 guest messages for today have been used. Log in to continue.");
-      }
-
-      let c = g.chats.find(x=>x.id===g.active);
-
-      if (!c) {
-        c = {
-          id:crypto.randomUUID(),
-          title:message.slice(0,45),
-          messages:[]
-        };
-        g.chats.unshift(c);
-        g.active = c.id;
-        currentChat = c.id;
-      }
-
-      const d = await api("/api/guest/chat",{
-        method:"POST",
-        body:JSON.stringify({
-          message,
-          history:c.messages.slice(-16)
-        })
-      });
-
-      c.messages.push(
-        {role:"user",content:message},
-        {role:"assistant",content:d.reply}
-      );
-
-      g.used++;
-      saveGuest(g);
-      pending.textContent = d.reply || "";
-      renderChats();
-    }
-  } catch(e) {
-    pending.textContent = "Sorry, "+e.message;
-    notify(e.message);
-  } finally {
-    busy = false;
-    $("sendBtn").disabled = false;
-    $("message").focus();
-  }
-}
-
-// GITHUB SIGN-IN
-async function finishGithubLogin() {
-  const params = new URLSearchParams(location.search);
-  const status = params.get("github");
-
-  if (!status) return;
-
-  const ticket = params.get("ticket");
-  const reason = params.get("reason");
-
-  history.replaceState({},document.title,location.pathname);
-
-  if (status!=="success" || !ticket) {
-    const messages = {
-      authorization_cancelled:"GitHub authorization was cancelled.",
-      verified_email_required:"Please add and verify an email on GitHub.",
-      account_already_linked:"This account is linked to another GitHub user.",
-      invalid_state:"Authorization expired. Please try again.",
-      token_exchange_failed:"GitHub authorization failed."
-    };
-
-    notify(messages[reason] || "GitHub sign-in failed. Please try again.");
-    showAuth();
-    return;
-  }
-
-  try {
-    const data = await api("/api/auth/github/exchange",{
-      method:"POST",
-      body:JSON.stringify({ticket})
-    });
-
-    token = data.token;
-    user = data.user;
-
-    localStorage.setItem("vibe_token",token);
-
-    hideAuth();
-    renderUser();
-    newChat();
-    await loadChats();
-
-    notify("Welcome to VIBE AI!");
-  } catch(error) {
-    notify(error.message);
-    showAuth();
-  }
-}
-
-// PROVIDER BUTTONS
-$("githubLogin").onclick = ()=>{
-  $("githubLogin").disabled = true;
-  $("authError").textContent = "";
-
-  window.location.href =
-    API + "/api/auth/github/start";
-};
-
-$("googleLogin").onclick = ()=>{
-  notify("Google sign-in is not configured yet.");
-};
-
-$("facebookLogin").onclick = ()=>{
-  notify("Facebook sign-in is not configured yet.");
-};
-
-$("authCancel").onclick = hideAuth;
-
-// MAIN INTERACTIONS
-$("authCancel").onclick = hideAuth;
-$("newChat").onclick = newChat;
-$("sendBtn").onclick = sendMessage;
-
+// Authentication buttons.
+$("githubLogin").onclick=()=>{const btn=$("githubLogin");btn.disabled=true;btn.textContent="Opening GitHub...";location.href=API+"/api/auth/github/start"};
+$("googleLogin").onclick=()=>notify("Google sign-in needs Google OAuth credentials before activation.");
+$("facebookLogin").onclick=()=>notify("Facebook sign-in needs Meta app credentials before activation.");
+$("authCancel").onclick=hideAuth;
+
+// Main interactions.
+$("newChat").onclick=()=>{activeView("chat");newChat()};
+$("sendBtn").onclick=sendMessage;
 $("message").addEventListener("input",resizeInput);
-
-$("message").addEventListener("keydown",e=>{
-  if (e.key==="Enter" && !e.shiftKey) {
-    e.preventDefault();
-    sendMessage();
-  }
-});
-
-$("toggleSidebar").onclick = ()=>
-  $("sidebar").classList.toggle("closed");
-
-$("attachBtn").onclick = ()=>
-  notify("File attachments are coming in a later update.");
-
-$("loginTop").onclick = ()=>{
-  if (user) {
-    if (confirm("Log out of VIBE AI?")) {
-      token = "";
-      user = null;
-      localStorage.removeItem("vibe_token");
-      chats = [];
-      renderUser();
-      newChat();
-      renderChats();
-      notify("Logged out.");
-    }
-  } else {
-    showAuth();
-  }
+$("message").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendMessage()}});
+$("toggleSidebar").onclick=()=>$("sidebar").classList.toggle("closed");
+$("attachBtn").onclick=()=>notify("File attachments are coming in a later update.");
+$("loginTop").onclick=()=>{
+ if(user){if(confirm("Sign out of VIBE AI?")){token="";user=null;localStorage.removeItem("vibe_token");chats=[];renderUser();newChat();renderChats();notify("Signed out.")}}
+ else showAuth();
 };
-
-$("accountBtn").onclick = ()=>{
-  if (user) notify("Signed in as "+user.email);
-  else showAuth();
+$("accountBtn").onclick=()=>user?notify("Signed in as "+user.email):showAuth();
+$("openCode").onclick=()=>{activeView("code");if(!user){showAuth();notify("Sign in with GitHub to use the code workspace.")}else loadRepos()};
+$("refreshRepos").onclick=loadRepos;
+$("repoSelect").onchange=async()=>{
+ const value=$("repoSelect").value;if(!value)return;currentRepo=value;
+ const option=$("repoSelect").selectedOptions[0];currentBranch=option.dataset.branch||"main";currentFile=null;currentSha=null;
+ $("fileName").textContent="No file selected";$("codeEditor").value="";$("saveFile").disabled=true;
+ await loadFolder("");await loadWorkflows();await loadRuns();
 };
+$("saveFile").onclick=saveFile;
+$("askCodeAI").onclick=askCode;
+$("runBuild").onclick=runBuild;
+$("refreshRuns").onclick=loadRuns;
+document.querySelectorAll(".suggestion").forEach(b=>b.onclick=()=>{$("message").value=b.textContent.replace(/^[^A-Za-z]+/,"").trim()+": ";$("message").focus();resizeInput()});
 
-document.querySelectorAll(".suggestion").forEach(b=>{
-  b.onclick = ()=>{
-    $("message").value =
-      b.textContent.replace(/^[^A-Za-z]+/,"").trim()+": ";
-    $("message").focus();
-    resizeInput();
-  };
-});
-
-async function boot() {
-  renderUser();
-  renderChats();
-
-  await finishGithubLogin();
-
-  if (token) {
-    try {
-      const d = await api("/api/auth/me");
-      user = d.user;
-      renderUser();
-      await loadChats();
-    } catch {
-      token = "";
-      user = null;
-      localStorage.removeItem("vibe_token");
-      renderUser();
-    }
-  }
+async function boot(){
+ renderUser();renderChats();await finishGithubLogin();
+ if(token){try{const d=await api("/api/auth/me");user=d.user;renderUser();await loadChats()}catch{token="";user=null;localStorage.removeItem("vibe_token");renderUser()}}
 }
-
 boot();
-
 })();
 </script>
 </body>
